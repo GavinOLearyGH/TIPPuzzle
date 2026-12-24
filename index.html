@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-tip-theme="heritage" data-tip-focus="0.1.4">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F5F2E9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0C1914" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Bunker Blueprint, an original golf-inspired logic puzzle from The Irish Par.">
+<title>TIPPuzzle · Bunker Blueprint</title>
+<link rel="icon" href="./assets/favicon.ico"><link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<link rel="stylesheet" href="./vendor/tipcore/tokens.css"><link rel="stylesheet" href="./vendor/tipcore/tip-shell-v1.1.css"><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./vendor/tipcore/focus.css">
+<script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header class="tip-app-header">
+  <div class="tip-app-header__row">
+    <a href="#home" class="tip-app-header__identity" id="home-link" aria-label="TIPPuzzle home">
+      <span class="tip-app-header__mark" aria-hidden="true"><svg viewBox="0 0 24 26" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 2.5 Q7.5 5.2 12 2.5 Q16.5 5.2 21 2.5 V13 C21 17.8 18.3 20.2 12 24 C5.7 20.2 3 17.8 3 13 Z" stroke-linejoin="round"/></svg></span>
+      <span class="tip-app-header__copy"><span class="tip-app-header__name"><strong>TIP</strong>Puzzle</span><span class="tip-app-header__descriptor">Play the Game</span></span>
+    </a>
+    <button type="button" class="icon-button" id="help" aria-label="How to play">?</button>
+  </div>
+</header>
+<main id="app" class="container"></main>
+<footer class="footer"><a href="https://gavinolearygh.github.io/TIPClubhouse/">TIPClubhouse</a><span>V0.1A · Playable preview</span></footer>
+<dialog id="rules" aria-labelledby="rules-title">
+  <div class="dialog-head"><h2 id="rules-title">How to play</h2><button class="icon-button" id="close-rules" aria-label="Close help">×</button></div>
+  <p>Place all the bunkers on the blueprint using the numbered clues.</p>
+  <div class="explain">
+    <div class="rule-demo" aria-hidden="true"><span></span><span class="demo-adjacent"></span><span></span><span class="demo-adjacent"></span><strong>2</strong><span class="demo-adjacent"></span><span></span><span class="demo-adjacent"></span><span></span></div>
+    <p>A clue counts bunkers touching it <strong>above, below, left and right</strong>. Diagonals never count. Fixed terrain and numbered squares cannot hold bunkers.</p>
+  </div>
+  <p>Select <strong>Bunker</strong>, <strong>Clear</strong> or <strong>Erase</strong>, then tap available squares. Use Clear to record safe squares. When the required bunkers are placed, check your solution.</p>
+  <button class="primary" id="tutorial-action">Try a guided example</button>
+  <button class="secondary" id="dismiss-rules">Back to puzzle</button>
+</dialog>
+<noscript><p>This game requires JavaScript.</p></noscript>
+</body>
+</html>

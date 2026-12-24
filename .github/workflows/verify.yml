@@ -1,0 +1,63 @@
+name: Verify and preview Bunker Blueprint
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the tested player build to GitHub Pages
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Browser gameplay and contrast
+        run: |
+          mkdir -p screenshots
+          python3 -m http.server 8765 --bind 127.0.0.1 >server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID || true' EXIT
+          sleep 2
+          SHOT_DIR=screenshots node tests/browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-viewport-evidence
+          path: screenshots/
+          if-no-files-found: ignore
+      - name: Stage player preview only
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        run: |
+          mkdir -p _site/engine
+          cp index.html app.mjs styles.css .nojekyll _site/
+          cp -r assets vendor _site/
+          cp engine/blueprint.mjs engine/fixtures.mjs engine/session.mjs _site/engine/
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        with:
+          path: _site
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified player preview
+        uses: actions/deploy-pages@v4
+        id: deployment
