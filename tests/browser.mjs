@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {PUZZLES} from '../engine/fixtures.mjs';
 import {validate} from '../engine/blueprint.mjs';
 import {readFileSync} from 'node:fs';
+import {STATUS_KEY} from '../integration/activity.mjs';
+import {progressKey} from '../daily/progress.mjs';
 import {validateInventory} from '../daily/inventory.mjs';
 const inventory=validateInventory(JSON.parse(readFileSync(new URL('../data/daily-inventory.v1.json',import.meta.url),'utf8')),{exclude:PUZZLES});
 const onDate=new Date('2026-12-26T17:00:00Z'); // Saturday in New York
@@ -20,10 +22,32 @@ try{
    assert.equal(await page.locator('#daily-levels .level-card').count(),3);
    assert.match(await page.locator('#today-date').textContent(),/Saturday/);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
+   assert.match(await page.title(),/TIPPuzzle.*The Irish Par/);
+   const header=page.locator('.tip-app-header__row'),toggle=page.getByRole('button',{name:'Explore TIP products'});
+   assert.ok(Math.abs((await header.boundingBox()).height-64)<=1);
+   assert.equal(await page.locator('.tip-app-header__name strong').textContent(),'Puzzle');
+   assert.equal(await page.locator('.tip-app-header__descriptor').textContent(),'Golf Logic Puzzles');
+   assert.ok((await toggle.boundingBox()).width>=48);
    if(width===390&&process.env.SHOT_DIR)await page.screenshot({path:process.env.SHOT_DIR+'/home-'+colorScheme+'.png',fullPage:true});
+   await toggle.click();const menu=page.getByRole('navigation',{name:'TIP products'});
+   await menu.waitFor();assert.equal(await menu.locator('.tip-product-nav__link').count(),8);
+   assert.match(await menu.locator('[aria-current=page]').innerText(),/TIPPuzzle.*Current/s);
+   assert.deepEqual(await menu.locator('h3').allTextContents(),['TIP Games · Play the Game','TIP Studio · Build the Bag','TIP Training · Build the Player']);
+   assert.equal(await menu.getByRole('link',{name:/TIPDaily/}).getAttribute('href'),'https://www.theirishpar.com/DailyChallenge/');
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
+   const menuContrast=await page.evaluate(()=>{
+    const header=document.querySelector('.tip-app-header'),name=document.querySelector('.tip-app-header__name strong'),link=document.querySelector('.tip-product-nav__link'),status=document.querySelector('.tip-product-nav__status');
+    return [[getComputedStyle(name).color,getComputedStyle(header).backgroundColor],[getComputedStyle(status).color,getComputedStyle(link).backgroundColor]];
+   });
+   for(const [fg,bg] of menuContrast)assert.ok(ratio(fg,bg)>=4.5);
+   if(width===390&&process.env.SHOT_DIR)await page.screenshot({path:process.env.SHOT_DIR+'/menu-'+colorScheme+'.png',fullPage:true});
+   await page.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+   assert.ok(await toggle.evaluate(el=>el===document.activeElement));
    await page.getByRole('button',{name:/^Championship/}).click();
    await page.locator('.board').waitFor();
    assert.equal(await page.locator('.cell').count(),49);
+   assert.equal(await page.getByRole('button',{name:'Explore TIP products'}).count(),0);
+   assert.ok(await page.getByRole('button',{name:'How to play'}).isVisible());
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
    const dimensions=await page.locator('.cell.available').first().boundingBox();
    assert.ok(dimensions.width>=36&&dimensions.height>=36);
@@ -123,6 +147,36 @@ try{
  await f.getByRole('heading',{name:'No daily puzzles available'}).waitFor();
  await f.getByRole('link',{name:'Practice puzzles'}).click();await f.getByRole('heading',{name:'Practice puzzles',exact:true}).waitFor();assert.equal(await f.locator('.level-card').count(),4);
  await c3.close();
+ // Serve identical player files at the exact Pages hostname from a controlled local test fixture.
+ const c4=await browser.newContext({viewport:{width:390,height:844},colorScheme:'light',timezoneId:'America/New_York'});
+ const e=await c4.newPage();e.on('pageerror',err=>errors.push(err.message));
+ const pages='https://gavinolearygh.github.io/TIPPuzzle/';
+ await e.route(pages+'**',async route=>{
+  const u=new URL(route.request().url()),name=u.pathname.slice('/TIPPuzzle/'.length)||'index.html';
+  const mime=name.endsWith('.mjs')?'text/javascript':name.endsWith('.css')?'text/css':name.endsWith('.json')?'application/json':name.endsWith('.png')?'image/png':name.endsWith('.ico')?'image/x-icon':'text/html';
+  try{await route.fulfill({status:200,contentType:mime,body:readFileSync(new URL('../'+name,import.meta.url))});}catch{await route.fulfill({status:404,body:'missing'});}
+ });
+ await e.clock.setFixedTime(new Date('2026-12-24T18:00:00Z'));await e.goto(pages);await e.locator('#daily-levels').waitFor();
+ await e.getByRole('button',{name:'Explore TIP products'}).click();
+ const pn=e.getByRole('navigation',{name:'TIP products'});
+ assert.equal(await pn.locator('.tip-product-nav__link').count(),9);
+ assert.equal(await pn.locator('.tip-product-nav__link').first().getAttribute('href'),'https://gavinolearygh.github.io/TIPClubhouse/');
+ assert.equal(await pn.getByRole('link',{name:/TIPDaily/}).getAttribute('href'),'https://gavinolearygh.github.io/TIPOS_V3.0/daily-challenge/');
+ await pn.getByRole('button',{name:'Close product navigation'}).click();
+ const daily=inventory.byDate.get('2026-12-24')[0];await e.getByRole('button',{name:/^Easy/}).click();
+ await e.locator('.cell.available').first().click();const snapshot=await e.evaluate(key=>localStorage.getItem(key),progressKey(daily));
+ const status=JSON.parse(await e.evaluate(key=>localStorage.getItem(key),STATUS_KEY));assert.equal(status.resumeId,daily.id);
+ const direct=pages+'?'+new URLSearchParams({resume:'1',activity:daily.id,source:progressKey(daily)});
+ await e.goto(direct);await e.locator('.board').waitFor();assert.match(await e.locator('#counter').textContent(),/^1 \/ /);
+ assert.equal(await e.evaluate(key=>localStorage.getItem(key),progressKey(daily)),snapshot);
+ assert.equal(new URL(e.url()).searchParams.has('resume'),false);
+ await e.goto(pages+'?'+new URLSearchParams({resume:'1',activity:daily.id,source:'unrelated.save'}));await e.locator('#daily-levels').waitFor();
+ assert.equal(await e.locator('.board').count(),0);
+ await e.goto(direct);await e.locator('.board').waitFor();await e.getByRole('button',{name:'Reset',exact:true}).click();
+ assert.equal(await e.evaluate(key=>localStorage.getItem(key),STATUS_KEY),null);
+ await e.goto(direct);await e.locator('#daily-levels').waitFor();assert.equal(await e.locator('.board').count(),0);
+ assert.equal(await e.evaluate(key=>JSON.parse(localStorage.getItem(key)).state.every(x=>x===-1),progressKey(daily)),true);
+ await c4.close();
  assert.deepEqual(errors,[]);
- console.log('Browser gameplay, practice saves, daily ET rollover, late completion, daily streak, weekend difficulty schedule, missing-inventory fallback and isolated labs passed.');
+ console.log('Browser gameplay, practice saves, daily ET rollover, late completion, daily streak, weekend difficulty schedule, missing-inventory fallback isolated labs, universal navigation and safe direct resume passed.');
 }finally{await browser.close();}

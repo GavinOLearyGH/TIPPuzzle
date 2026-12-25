@@ -147,3 +147,48 @@ dialog button+button{margin-top:8px}
 .archive-heading h1{font-size:1.8rem}
 .daily-unavailable{border:1px solid var(--tip-border-subtle);background:var(--tip-surface);padding:16px;border-radius:12px;margin:16px 0}
 .daily-unavailable p{margin-top:6px;font-size:.875rem;color:var(--tip-muted)}
+
+/* V0.1B.1 — family shell, normal entry typography and product-native active board. */
+.tip-app-header{background:var(--tip-surface)}
+.tip-app-header__mark{color:var(--tip-heading)}
+.tip-app-header__menu{width:48px}
+.tip-product-nav{background:var(--tip-bg)}
+.tip-app-header[hidden]{display:none!important}
+h1{font:750 1.75rem/1.15 var(--tip-font-ui);letter-spacing:-.025em}
+.preview-label{font:700 .75rem/1.3 var(--tip-font-ui);letter-spacing:.055em;text-transform:uppercase;color:var(--tip-muted)}
+.daily-intro{gap:5px}
+.daily-date{margin-top:4px}
+.daily-summary{margin:16px 0 18px;gap:0;padding:12px 0;border-block:1px solid var(--tip-border-subtle)}
+.daily-stat{border:0;background:transparent;border-radius:0;padding:0 12px}
+.daily-stat:first-child{padding-inline-start:0;border-inline-end:1px solid var(--tip-border-subtle)}
+.daily-stat strong{font-size:1.25rem}
+.daily-stat span{font-size:.8125rem}
+.daily-heading{margin:0 0 8px}
+.level-card{border-color:var(--tip-border-control);border-radius:12px;min-height:72px;padding:12px 16px}
+.level-card .next{display:flex;justify-content:flex-end;gap:4px;background:transparent;color:var(--tip-heading);height:auto;min-width:0}
+.level-card .chevron{font-size:1.8rem;line-height:1;font-weight:400}
+.level-card[data-complete="true"] .next{color:var(--success)}
+.level-card .detail{display:block}
+.level-card:focus-visible,.level-card:hover{border-color:var(--tip-action-primary)}
+.daily-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 10px;margin-top:12px}
+.daily-links .secondary{min-height:48px;min-width:48px;width:auto;border:0;background:transparent;color:var(--tip-action-primary);padding:10px 8px;text-decoration:none;font-weight:700;font-size:.875rem}
+.daily-links .secondary:hover{text-decoration:underline}
+.daily-note{font-size:.8125rem;text-align:center}
+.footer{display:block;text-align:center;font-size:.8125rem;padding-top:16px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.playing .container{padding-top:max(16px,env(safe-area-inset-top))}
+.play-head-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.play-head-actions .back{padding-inline:10px}
+.play-head h1{font:750 1.25rem/1.2 var(--tip-font-ui);letter-spacing:0;overflow-wrap:anywhere}
+@media(max-width:360px){
+ .container{padding-inline:16px}
+ .daily-links{gap:0 6px}
+ .daily-heading span{white-space:normal;text-align:right}
+ .playing .container{padding-inline:10px}
+ .play-head{gap:5px}
+ .play-head-actions{gap:5px}
+ .play-head-actions .back{padding-inline:8px;font-size:.875rem}
+}
+@media(prefers-color-scheme:dark){
+ .tip-app-header{background:var(--tip-surface)}
+}
