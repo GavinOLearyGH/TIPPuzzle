@@ -1,8 +1,8 @@
 /** Clubhouse menu extension 0.1.0 — Pages-only, no new pillar.
- * Reuses the exact TIPCore 0.1.3 header and the host's existing navigation guard.
+ * Reuses the exact TIPCore 0.3.0 header slice and the host's existing navigation guard.
  * Identical file vendored independently in each product; no runtime remote imports.
  */
-import {mountProductHeader} from "../tipcore-0.1.3/components/product-menu/product-menu.mjs";
+import {mountProductHeader} from "../vendor/tipcore-0.3.0/components/product-menu/product-menu.mjs";
 export const CLUBHOUSE=Object.freeze({id:"tipclubhouse",name:"TIPClubhouse",descriptor:"Your Digital Golf Home",href:"https://gavinolearygh.github.io/TIPClubhouse/"});
 export function mountClubhouseHeader(root,options={}){
  const mounted=mountProductHeader(root,options);

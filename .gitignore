@@ -3,3 +3,4 @@ package-lock.json
 screenshots/
 server.log
 engine/fixtures.proposed.mjs
+.clubhouse-test/

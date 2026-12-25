@@ -1,0 +1,22 @@
+{
+  "tipCoreVersion": "0.3.0",
+  "registryVersion": "1.3.0",
+  "activityStatusVersion": "1.2.0",
+  "designSystemVersion": "1.1.0",
+  "sourceCommit": "ae7dce5bba0b1aac12b9ab16eb4e5755b048e647",
+  "clubhouseVerificationCommit": "f57a8aeed56f58431925e69cf9a0c98158be193b",
+  "generatedRegistry": "Deterministically generated from Core registry/products.json; exact match with pinned TIPClubhouse vendor",
+  "gitBlobSha": {
+    "registry/products.json": "ec48b217dffb1b7b9d142e871cf13cd6aa05de3e",
+    "registry/products.schema.json": "cf05072b4f3719fcc4a9435eebfdc9a5831ae83f",
+    "registry/registry.mjs": "190844ba0f7c7591cd2c2670b3bf5e6a54239cf6",
+    "registry/preview-routing.mjs": "d779a4febc7d542fd962dc2578fdd155bcea0783",
+    "components/product-menu/product-menu.mjs": "57fc19c934818195593dcf256b37e4335aa197a1",
+    "components/product-menu/menu.css": "5102257687bf06914f160a5f69ad7e471c218700",
+    "activity/status-v1.mjs": "e8d290d5b979e2e0287159ee6fb05c3736added5",
+    "design/tokens.css": "41745d357fc373ac010a54b31c15d33f631e0134",
+    "design/focus.css": "20a33b6b00c0e42d3133e3f87bff09aef9345e3a",
+    "components/app-header/tip-shell-v1.1.css": "79280ecba740acdbbb65e864954540d683297169",
+    "registry/products.generated.mjs": "8ab7f55b7a6189605bc8db724bb922e1e52565c3"
+  }
+}

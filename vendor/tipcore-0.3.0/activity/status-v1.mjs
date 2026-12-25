@@ -1,5 +1,5 @@
-// TIPCore Activity Status v1.1.0 — backward-compatible, same-origin metadata.
-export const ACTIVITY_VERSION="1.1.0";
+// TIPCore Activity Status v1.2.0 — backward-compatible, same-origin metadata.
+export const ACTIVITY_VERSION="1.2.0";
 export const activityKey=id=>"tipcore.activity.v1."+id;
 const validId=id=>typeof id==="string"&&/^[a-z][a-z0-9-]{0,63}$/.test(id);
 const validLabel=label=>typeof label==="string"&&label.length>0&&label.length<=100&&!/[\u0000-\u001f\u007f]/.test(label);
@@ -40,12 +40,50 @@ export function readActivity(storage,id,sourceKey,now=Date.now()){
  }catch{return null;}
 }
 // Consumer allowlist: no metadata-supplied URL or arbitrary storage key is accepted.
-export const ACTIVITY_PRODUCTS=Object.freeze(["tipdots","tipwars","tipdaily"]);
+export const ACTIVITY_PRODUCTS=Object.freeze(["tipdots","tipwars","tipdaily","tippuzzle"]);
 const dated=/^\d{4}-\d{2}-\d{2}$/;
+// The product owns board shape, recency and progress. This consumer checks only
+// the advertised daily ID, exact source binding and the ET civil-day window.
+// Keep this slice self-contained for existing locally vendored consumers.
+const puzzleId=/^bb-daily-v1-(\d{4}-\d{2}-\d{2})-(easy|medium|hard|championship)$/;
+const puzzlePrefix="tippuzzle.blueprint.daily.v1.";
+function puzzleWindow(now){
+ if(!Number.isSafeInteger(now)||now<0)return null;
+ const fmt=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",calendar:"gregory",numberingSystem:"latn",year:"numeric",month:"2-digit",day:"2-digit"});
+ const day=ms=>{
+  const parts=Object.fromEntries(fmt.formatToParts(ms).map(p=>[p.type,p.value]));
+  return parts.year.padStart(4,"0")+"-"+parts.month+"-"+parts.day;
+ };
+ const date=day(now);
+ // In America/New_York every civil day is at most 25h. Binary search the
+ // first millisecond of the next calendar date; handles both DST transitions.
+ let lo=now,hi=now+27*3600000;
+ if(day(hi)===date)return null;
+ while(hi-lo>1){const mid=Math.floor((lo+hi)/2);if(day(mid)===date)lo=mid;else hi=mid;}
+ return {date,expiresAt:hi};
+}
+function readPuzzleActivity(storage,record,now){
+ const {resumeId:target,sourceKey:key,expiresAt}=record;
+ if(typeof target!=="string"||!validExpiry(expiresAt))return null;
+ const match=puzzleId.exec(target);
+ if(!match||match[0]!==target||key!==puzzlePrefix+target)return null;
+ const window=puzzleWindow(now);
+ if(!window||match[1]!==window.date||expiresAt!==window.expiresAt||now>=expiresAt)return null;
+ const weekend=[0,6].includes(new Date(window.date+"T00:00:00.000Z").getUTCDay());
+ const levels=weekend?["medium","hard","championship"]:["easy","medium","hard"];
+ if(!levels.includes(match[2]))return null;
+ const activity=readActivity(storage,"tippuzzle",key,now);
+ // Recheck the returned metadata against the validated record in case storage
+ // changed between reads. No save parsing or writeback, no arbitrary URLs.
+ return activity?.resumeId===target&&activity.sourceKey===key&&activity.expiresAt===expiresAt?activity:null;
+}
+
 export function readProductActivity(storage,id,now=Date.now()){
+ if(!ACTIVITY_PRODUCTS.includes(id))return null;
  try{
   const record=JSON.parse(storage.getItem(activityKey(id)));if(!record)return null;
   const key=record.sourceKey, target=record.resumeId;
+  if(id==="tippuzzle")return readPuzzleActivity(storage,record,now);
   if(id==="tipdots"&&(key===undefined||key==="tipdots.match.v1")&&(target===undefined||target==="match"))return readActivity(storage,id,"tipdots.match.v1",now);
   if(id==="tipwars"){
    if(target==="classic"&&key==="tipwars.v05.save")return readActivity(storage,id,key,now);

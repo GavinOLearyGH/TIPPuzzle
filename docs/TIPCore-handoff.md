@@ -1,5 +1,7 @@
 # TIPCore — TIPPuzzle Registry & Activity Awareness Extension
 
+> Historical V0.1B.1 record. The local overlay and device-driven dark overrides were superseded by [V0.1B.2 — Heritage & TIPCore Alignment](heritage-alignment.md).
+
 ## Strategic context
 TIPPuzzle V0.1B.1 is an independent TIP Games product, with Bunker Blueprint daily logic puzzles, a validated 90-day inventory and a brand-aligned preview. It belongs beside TIPDaily, TIPWars and TIPDots. The Irish Par Strategic Product Plan V1.5, Design System V1.1 and TIPCore 0.2.0 / Registry 1.2.0 / Activity Status 1.1.0 govern this additive change.
 

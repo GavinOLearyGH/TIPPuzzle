@@ -1,4 +1,6 @@
 # V0.1B.1 — Brand & Ecosystem Alignment
+
+> Historical V0.1B.1 record. The local overlay and device-driven dark overrides were superseded by [V0.1B.2 — Heritage & TIPCore Alignment](heritage-alignment.md).
 24 December 2026 · GitHub Pages preview only.
 
 ## Scope

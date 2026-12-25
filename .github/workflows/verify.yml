@@ -16,12 +16,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: GavinOLearyGH/TIPClubhouse
+          ref: f57a8aeed56f58431925e69cf9a0c98158be193b
+          path: .clubhouse-test
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm test
       - run: npm install --no-save playwright
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - name: Browser gameplay and contrast
         run: |
           mkdir -p screenshots
@@ -30,6 +36,10 @@ jobs:
           trap 'kill $SERVER_PID || true' EXIT
           sleep 2
           SHOT_DIR=screenshots node tests/browser.mjs
+      - name: Real pinned Clubhouse and Heritage integration (Chromium and WebKit)
+        run: |
+          test "$(git -C .clubhouse-test rev-parse HEAD)" = f57a8aeed56f58431925e69cf9a0c98158be193b
+          node tests/ecosystem-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

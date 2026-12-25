@@ -3,8 +3,8 @@ import {LEVELS,validate,coordinate,UNKNOWN,CLEAR,BUNKER} from './engine/blueprin
 import {createSession,edit,undo,reset,submit,loadProgress,saveProgress} from './engine/session.mjs';
 import {dayKey,formatDay} from './daily/calendar.mjs';
 import {INVENTORY_PATH,validateInventory} from './daily/inventory.mjs';
-import {mountPuzzleShell} from './integration/product-shell.mjs';
-import {syncPuzzleActivity,resolvePuzzleResume,clearPuzzleActivity,ORDER_KEY} from './integration/activity.mjs';
+import {mountPuzzleShell} from './integration/product-shell.mjs?v=0.1b.2';
+import {syncPuzzleActivity,resolvePuzzleResume,clearPuzzleActivity,ORDER_KEY} from './integration/activity.mjs?v=0.1b.2';
 import {DAILY_SAVE_PREFIX,restoreDaily,loadDaily,readDaily,writeDaily,submitDaily,dayProgress,currentStreak,dailyStatus} from './daily/progress.mjs';
 const app=document.querySelector('#app'),rules=document.querySelector('#rules');
 const TUTORIAL=Object.freeze({version:1,id:'bb-v1-tutorial',size:3,total:1,board:'#1##.#0.0',difficulty:'Easy'});
@@ -57,7 +57,7 @@ function renderDailyHome(){
  const puzzles=inventory?.byDate.get(today)??[];
  const stats=inventory?dayProgress(inventory,dailySessions,today):{onTime:0,total:0};
  const streak=inventory?currentStreak(inventory,dailySessions,today):0;
- app.innerHTML='<section class="daily-intro"><div class="preview-label">Playable Preview · V0.1B.1</div><h1>Bunker Blueprint</h1><p>Read the clues. Place the bunkers.</p><div class="daily-date" id="today-date">'+formatDay(today)+'</div></section>'+
+ app.innerHTML='<section class="daily-intro"><div class="preview-label">Playable Preview · V0.1B.2</div><h1>Bunker Blueprint</h1><p>Read the clues. Place the bunkers.</p><div class="daily-date" id="today-date">'+formatDay(today)+'</div></section>'+
  (puzzles.length?
  '<div class="daily-summary"><div class="daily-stat"><span>Today’s completed</span><strong id="today-completed">'+stats.onTime+' / 3</strong></div><div class="daily-stat"><span>Daily streak</span><strong id="daily-streak">'+streak+' '+(streak===1?'day':'days')+'</strong></div></div><div class="daily-heading"><h2>Today’s puzzles</h2><span>Resets midnight ET</span></div><div class="levels" id="daily-levels">'+puzzles.map(dailyCard).join('')+'</div>':
  '<div class="daily-unavailable"><h2>No daily puzzles available</h2><p>'+(inventoryUnavailable?'The inventory could not be loaded. Try again later or play practice puzzles.':'There is no validated puzzle set for this date. Practice puzzles remain available.')+'</p></div>')+

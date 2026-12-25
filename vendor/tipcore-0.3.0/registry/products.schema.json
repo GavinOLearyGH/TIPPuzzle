@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TIPCore Master Product Registry",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "registryVersion",
+    "asOf",
+    "designSystemVersion",
+    "brand",
+    "pillars",
+    "statuses",
+    "products",
+    "menuProductIds"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.1.0"
+    },
+    "registryVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "asOf": {
+      "type": "string",
+      "format": "date"
+    },
+    "designSystemVersion": {
+      "const": "1.1.0"
+    },
+    "brand": {
+      "type": "object",
+      "required": [
+        "name",
+        "tagline",
+        "homeId"
+      ]
+    },
+    "pillars": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "promise",
+          "order"
+        ],
+        "properties": {
+          "offeringName": { "type": "string", "minLength": 1, "description": "Optional public named-offering spelling; name remains the displayed pillar label." }
+        }
+      }
+    },
+    "statuses": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "products": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "descriptor",
+          "pillar",
+          "type",
+          "theme",
+          "order",
+          "visible",
+          "status",
+          "productionUrl",
+          "previewUrl",
+          "repository",
+          "sourcePath",
+          "productVersion",
+          "sourceCommit",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "descriptor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pillar": {
+            "enum": [
+              null,
+              "games",
+              "studio",
+              "tipos"
+            ]
+          },
+          "type": {
+            "enum": [
+              "website",
+              "game",
+              "capability",
+              "service",
+              "development"
+            ]
+          },
+          "theme": {
+            "enum": [
+              "heritage",
+              "competition",
+              "development"
+            ]
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "live",
+              "playable-preview",
+              "product-preview",
+              "coming-soon",
+              "existing-capability",
+              "existing-service"
+            ]
+          },
+          "productionUrl": {
+            "$ref": "#/$defs/url"
+          },
+          "previewUrl": {
+            "$ref": "#/$defs/url"
+          },
+          "repository": {
+            "type": "string"
+          },
+          "sourcePath": {
+            "type": "string"
+          },
+          "productVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceCommit": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "evidence": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "menuProductIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      }
+    }
+  },
+  "$defs": {
+    "url": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        }
+      ]
+    }
+  }
+}

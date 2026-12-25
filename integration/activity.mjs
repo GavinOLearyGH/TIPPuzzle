@@ -1,6 +1,5 @@
-// Product-owned producer + direct-resume gate. Generic TIPCore 1.1.0 methods only;
-// readProductActivity intentionally does not recognise this product until TIPCore is updated.
-import {publishActivity,clearActivity,readActivity} from '../vendor/tipcore-activity-1.1.0/status-v1.mjs';
+// Product-owned producer + direct-resume gate. TIPCore Activity Status 1.2.0 retains wire schema 1.
+import {publishActivity,clearActivity,readProductActivity} from '../vendor/tipcore-0.3.0/activity/status-v1.mjs';
 import {dayKey} from '../daily/calendar.mjs';
 import {progressKey,readDaily} from '../daily/progress.mjs';
 import {isValidState} from '../engine/session.mjs';
@@ -49,6 +48,6 @@ export function resolvePuzzleResume(storage,inventory,params,now=Date.now()){
  const id=params.get('activity'),p=inventory.byId.get(id),today=dayKey(now);
  const next=candidate(storage,p,today);
  if(!next||params.get('source')!==next.sourceKey)return null;
- const activity=readActivity(storage,ID,next.sourceKey,now);
- return activity?.resumeId===id&&activity.expiresAt===nextMidnight(now)?next:null;
+ const activity=readProductActivity(storage,ID,now);
+ return activity?.sourceKey===next.sourceKey&&activity.resumeId===id&&activity.expiresAt===nextMidnight(now)?next:null;
 }

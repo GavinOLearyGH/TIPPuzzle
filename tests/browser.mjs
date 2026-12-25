@@ -23,6 +23,17 @@ try{
    assert.match(await page.locator('#today-date').textContent(),/Saturday/);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
    assert.match(await page.title(),/TIPPuzzle.*The Irish Par/);
+   assert.match(await page.locator('.preview-label').textContent(),/V0.1B.2/);
+   const palette=await page.evaluate(()=>({
+    scheme:getComputedStyle(document.documentElement).colorScheme,
+    background:getComputedStyle(document.body).backgroundColor,
+    header:getComputedStyle(document.querySelector('.tip-app-header')).backgroundColor,
+    card:getComputedStyle(document.querySelector('.level-card')).backgroundColor,
+    title:getComputedStyle(document.querySelector('.tip-app-header__name')).color,
+    accent:getComputedStyle(document.querySelector('.tip-app-header__name strong')).color
+   }));
+   assert.deepEqual(palette,{scheme:'light',background:'rgb(245, 242, 233)',header:'rgb(255, 255, 255)',card:'rgb(255, 255, 255)',title:'rgb(7, 62, 40)',accent:'rgb(8, 118, 61)'});
+
    const header=page.locator('.tip-app-header__row'),toggle=page.getByRole('button',{name:'Explore TIP products'});
    assert.ok(Math.abs((await header.boundingBox()).height-64)<=1);
    assert.equal(await page.locator('.tip-app-header__name strong').textContent(),'Puzzle');
@@ -69,7 +80,7 @@ try{
    });
    for(const [name,fg,bg] of pairs){const r=ratio(fg,bg); const standard=['grid boundaries','bunker border','focus on field'].includes(name)?3:4.5;assert.ok(r>=standard,`${colorScheme} ${name} ${r.toFixed(2)} < ${standard}`);}
    if(width===390&&process.env.SHOT_DIR)await page.screenshot({path:process.env.SHOT_DIR+'/game-'+colorScheme+'.png',fullPage:true});
-   console.log(colorScheme,width,'no overflow','tile',dimensions.width.toFixed(1),'contrast',pairs.map(([name,fg,bg])=>name+':'+ratio(fg,bg).toFixed(2)).join(' | '));
+   console.log(colorScheme,width,'fixed Heritage, no overflow','tile',dimensions.width.toFixed(1),'contrast',pairs.map(([name,fg,bg])=>name+':'+ratio(fg,bg).toFixed(2)).join(' | '));
    await context.close();
   }
  }
