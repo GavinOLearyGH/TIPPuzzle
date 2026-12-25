@@ -90,7 +90,7 @@ for(const [engineName,engine] of [['Chromium',chromium],['WebKit',webkit]]){
     await page.goto(easyLink);await home();assert.equal(await raw(progressKey(easy)),'bad');
     // Practice cannot create an advertised daily activity.
     await page.locator('a[href="#practice"]').click();await page.locator('[data-id]').first().click();await page.locator('.cell.available').first().click();
-    await page.locator('#play-back').click();await page.getByRole('heading',{name:'Practice puzzles',exact:true}).waitFor();await page.locator('a[href="#home"]').click();await home();
+    await page.locator('#play-back').click();await page.getByRole('heading',{name:'Practice puzzles',exact:true}).waitFor();await page.getByRole('link',{name:'‹ Today',exact:true}).click();await home();
     await clubFromPuzzle();await noPill();
     await row.click();await home();await start(easy);await clubFromPuzzle();
     const expiryLink=await target(easy),before=await raw(progressKey(easy));
