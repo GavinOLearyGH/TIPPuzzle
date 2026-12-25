@@ -170,7 +170,7 @@ try{
  await e.clock.setFixedTime(new Date('2026-12-24T18:00:00Z'));await e.goto(pages);await e.locator('#daily-levels').waitFor();
  await e.getByRole('button',{name:'Explore TIP products'}).click();
  const pn=e.getByRole('navigation',{name:'TIP products'});
- assert.equal(await pn.locator('.tip-product-nav__link').count(),9);
+ assert.equal(await pn.locator('.tip-product-nav__link:not([data-tip-clubhouse])').count(),9);
  assert.equal(await pn.locator('.tip-product-nav__link').first().getAttribute('href'),'https://gavinolearygh.github.io/TIPClubhouse/');
  assert.equal(await pn.getByRole('link',{name:/TIPDaily/}).getAttribute('href'),'https://gavinolearygh.github.io/TIPOS_V3.0/daily-challenge/');
  await pn.getByRole('button',{name:'Close product navigation'}).click();
