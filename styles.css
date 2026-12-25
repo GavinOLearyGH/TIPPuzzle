@@ -125,3 +125,25 @@ dialog button+button{margin-top:8px}
 .cell.available:disabled{opacity:1;cursor:default}
 .mini-grid{grid-template-columns:repeat(3,1fr)}
 .mini-grid .mini-sand{border:2px solid #8A672B}
+
+/* V0.1B — daily calendar layer (the puzzle board and placement controls are unchanged). */
+.daily-intro{display:grid;gap:6px}
+.daily-intro p{color:var(--tip-muted);font-size:.9375rem}
+.daily-date{font-size:.875rem;color:var(--tip-muted);font-weight:650}
+.daily-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.daily-stat{display:grid;gap:2px;background:var(--tip-surface);border:1px solid var(--tip-border-subtle);border-radius:12px;padding:12px}
+.daily-stat strong{font-size:1.5rem;color:var(--tip-heading);line-height:1.15;font-variant-numeric:tabular-nums}
+.daily-stat span{font-size:.8125rem;color:var(--tip-muted)}
+.daily-heading{margin:18px 0 8px;display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.daily-heading span{font-size:.75rem;color:var(--tip-muted)}
+.daily-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.daily-links a{min-height:48px;text-align:center;font-size:.875rem;text-decoration:none;border:1px solid var(--tip-border-control);border-radius:8px}
+.daily-links button{font-size:.875rem}
+.daily-note{margin:10px 0;color:var(--tip-muted);font-size:.875rem}
+.daily-day-context{font-size:.8125rem;color:var(--tip-muted);margin:-3px 0 10px}
+.archive-picker{display:grid;gap:6px;margin:14px 0}
+.archive-picker select{width:100%;min-height:48px;font:inherit;padding:8px;background:var(--tip-surface);color:var(--tip-text);border:1px solid var(--tip-border-control);border-radius:8px}
+.archive-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.archive-heading h1{font-size:1.8rem}
+.daily-unavailable{border:1px solid var(--tip-border-subtle);background:var(--tip-surface);padding:16px;border-radius:12px;margin:16px 0}
+.daily-unavailable p{margin-top:6px;font-size:.875rem;color:var(--tip-muted)}

@@ -1,7 +1,7 @@
 # TIPPuzzle — Bunker Blueprint
-**V0.1A · The Puzzle Engine** | TIP Games · The Irish Par
+**V0.1B · The Daily Experience** | TIP Games · The Irish Par
 
-A standalone original logic puzzle. Read the clues, place the bunkers, complete the blueprint. The first preview is a practice catalog, not yet a daily competition.
+A standalone original logic puzzle. Read the clues, place the bunkers, complete the blueprint. The preview now has dated puzzles and the original practice catalog; formal weekly competition is deferred.
 
 ## Play and inspect
 - Run `npm test` (Node 20+, no dependencies).
@@ -20,3 +20,12 @@ GitHub Actions verifies the engine, theme contrast and browser gameplay on push.
 - V0.1D: player UX, accessibility, developer date/qualification simulation, verification.
 
 See [architecture and acceptance](docs/architecture.md). No mandatory account, external service, telemetry, leaderboard or competition timer. Do not change TIPCore or other product deployments.
+
+## V0.1B — The Daily Experience
+Initial frozen inventory: **2026-12-24 through 2027-03-23** (90 consecutive Eastern Time dates, 270 approved puzzles, 3 per day). Daily home, date-based archive and normal practice catalog remain independent. The calendar rolls at midnight America/New_York even through daylight saving; an open puzzle continues as an earlier recreational blueprint after midnight. All three puzzles completed on their assigned ET date earn a daily streak day. Practice and late completions do not contribute. Weekend sets use Medium, Hard and Championship; weekday sets use Easy, Medium and Hard. Cut qualification and championship standing are not yet implemented.
+
+- Catalog file: `data/daily-inventory.v1.json`. Player loads it locally from the same deployment, with no runtime generation or GitHub service dependency. It is validated against the engine and earlier practice fixtures before use. A missing, invalid or expired inventory cannot produce an unverified daily puzzle.
+- `npm run inventory -- 2026-12-24 /tmp/new-candidate.json` generates a deterministic new 90-day candidate for offline verification. It refuses overwrites. For future append testing, supply a prior inventory and begin the next day after its end, writing a separate combined candidate. Review against the frozen original before approval. Scheduled factory and cPanel inventory ZIP are V0.1B.1, not published here.
+- Local-only date simulation: `http://localhost:8765/dev/daily.html`. All simulation progress is isolated in memory. The developer directory and generator are excluded from the Pages build.
+
+Deployment remains GitHub Pages preview only. See [Daily Experience decisions](docs/daily-experience.md).

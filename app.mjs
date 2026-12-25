@@ -1,6 +1,9 @@
 import {PUZZLES} from './engine/fixtures.mjs';
 import {LEVELS,validate,coordinate,UNKNOWN,CLEAR,BUNKER} from './engine/blueprint.mjs';
 import {createSession,edit,undo,reset,submit,loadProgress,saveProgress} from './engine/session.mjs';
+import {dayKey,formatDay} from './daily/calendar.mjs';
+import {INVENTORY_PATH,validateInventory} from './daily/inventory.mjs';
+import {DAILY_SAVE_PREFIX,restoreDaily,loadDaily,readDaily,writeDaily,submitDaily,dayProgress,currentStreak,dailyStatus} from './daily/progress.mjs';
 const app=document.querySelector('#app'),rules=document.querySelector('#rules');
 const TUTORIAL=Object.freeze({version:1,id:'bb-v1-tutorial',size:3,total:1,board:'#1##.#0.0',difficulty:'Easy'});
 const catalog=PUZZLES.filter(p=>{try{return validate(p).valid;}catch{return false;}});
@@ -8,16 +11,60 @@ const byId=new Map([...catalog,TUTORIAL].map(p=>[p.id,p]));
 const storage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
 const sessions=loadProgress(storage,[...catalog,TUTORIAL]);
 let current=null,mode=BUNKER,notice='',noticeType='',opener=null;
+let inventory=null,dailySessions={},today=dayKey(),inventoryUnavailable=false;
 const $=s=>app.querySelector(s);
 const descriptions={Easy:'Direct deductions',Medium:'Connect clues',Hard:'Overlapping clues',Championship:'Advanced deduction'};
-const sameLevel=p=>catalog.filter(x=>x.difficulty===p.difficulty);
-function session(p){return sessions[p.id]??=createSession(p);}
-function persist(){return saveProgress(storage,sessions);}
+const sameLevel=p=>p.date?(inventory?.byDate.get(p.date)??[]):catalog.filter(x=>x.difficulty===p.difficulty);
+const sessionStore=p=>p.date?dailySessions:sessions;
+function session(p){return sessionStore(p)[p.id]??=(p.date?restoreDaily(p,null):createSession(p));}
+function setSession(p,s){sessionStore(p)[p.id]=s;}
+function persist(p){return p.date?writeDaily(storage,p,session(p)):saveProgress(storage,sessions);}
+function archiveDates(){return inventory?.days.filter(date=>date<today)??[];}
+function dayContext(p){return p.date?(p.date===dayKey()?"Today's puzzle · "+formatDay(p.date):"Previous puzzle · "+formatDay(p.date)):'Bunker Blueprint';}
+function dailyBack(p){return p.date&&p.date<today?'#archive='+p.date:p.date?'#home':'#practice';}
 function focusHeading(){const target=$('h1');if(target){target.setAttribute('tabindex','-1');target.focus({preventScroll:true});target.addEventListener('blur',()=>target.removeAttribute('tabindex'),{once:true});}}
-function navigate(id){const hash=id?'#puzzle='+id:'#home';if(location.hash===hash)render(true);else location.hash=hash;}
-function route(){const match=location.hash.match(/^#puzzle=([a-z0-9-]+)$/);return match?byId.get(match[1])??null:null;}
-function render(focus=false){current=route();mode=BUNKER;notice='';noticeType='';if(current)renderPlay(current);else renderHome();if(focus){window.scrollTo(0,0);focusHeading();}}
-function renderHome(){
+function go(hash){if(location.hash===hash)render(true);else location.hash=hash;}
+function navigate(id){go(id?'#puzzle='+id:'#home');}
+function route(){const match=location.hash.match(/^#puzzle=([a-z0-9-]+)$/);const p=match?byId.get(match[1])??null:null;return p?.date&&p.date>today?null:p;}
+function render(focus=false){
+ today=dayKey();
+ current=route();mode=BUNKER;notice='';noticeType='';
+ if(current)renderPlay(current);
+ else if(location.hash==='#practice')renderPractice();
+ else if(location.hash.startsWith('#archive'))renderArchive();
+ else renderDailyHome();
+ if(focus){window.scrollTo(0,0);focusHeading();}
+}
+function dailyCard(p){
+ const s=dailySessions[p.id],status=dailyStatus(p,s);
+ const detail=p.size+' × '+p.size+' · '+descriptions[p.difficulty]+(s?.complete&&s.completedOn!==p.date?' · Finished later':'');
+ const action=s?.complete?'Review':status;
+ return '<button class="level-card" data-id="'+p.id+'" data-complete="'+!!s?.complete+'"><span><strong class="label">'+p.difficulty+'</strong><span class="detail">'+detail+'</span></span><span class="next">'+(s?.complete?'✓ Done':action+' →')+'</span></button>';
+}
+function connectCards(){app.querySelectorAll('[data-id]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.id)));}
+function renderDailyHome(){
+ const puzzles=inventory?.byDate.get(today)??[];
+ const stats=inventory?dayProgress(inventory,dailySessions,today):{onTime:0,total:0};
+ const streak=inventory?currentStreak(inventory,dailySessions,today):0;
+ app.innerHTML='<section class="daily-intro"><h1>Bunker Blueprint</h1><p>Read the clues. Place the bunkers.</p><div class="daily-date" id="today-date">'+formatDay(today)+'</div></section>'+
+ (puzzles.length?
+ '<div class="daily-summary"><div class="daily-stat"><span>Today’s completed</span><strong id="today-completed">'+stats.onTime+' / 3</strong></div><div class="daily-stat"><span>Daily streak</span><strong id="daily-streak">'+streak+' '+(streak===1?'day':'days')+'</strong></div></div><div class="daily-heading"><h2>Today’s puzzles</h2><span>Resets midnight ET</span></div><div class="levels" id="daily-levels">'+puzzles.map(dailyCard).join('')+'</div>':
+ '<div class="daily-unavailable"><h2>No daily puzzles available</h2><p>'+(inventoryUnavailable?'The inventory could not be loaded. Try again later or play practice puzzles.':'There is no validated puzzle set for this date. Practice puzzles remain available.')+'</p></div>')+
+ '<div class="daily-links"><a class="secondary" href="#practice">Practice puzzles</a><button class="secondary" id="home-tutorial">Learn to play</button>'+(archiveDates().length?'<a class="secondary" href="#archive">Previous puzzles</a>':'')+'</div>'+
+ '<p class="daily-note">Complete all three daily puzzles before midnight ET to build your streak.</p>';
+ connectCards();
+ $('#home-tutorial').addEventListener('click',()=>navigate(TUTORIAL.id));
+}
+function renderArchive(){
+ const dates=archiveDates();
+ const requested=location.hash.split('=')[1];
+ const selected=dates.includes(requested)?requested:dates.at(-1);
+ app.innerHTML='<div class="archive-heading"><h1>Previous puzzles</h1><a class="back" href="#home">‹ Today</a></div>'+
+ (selected?'<p class="daily-note">Play earlier blueprints for fun. Late completions do not count towards daily streaks.</p><label class="archive-picker">Choose date<select id="archive-date">'+[...dates].reverse().map(date=>'<option value="'+date+'"'+(date===selected?' selected':'')+'>'+formatDay(date)+'</option>').join('')+'</select></label><div class="levels">'+inventory.byDate.get(selected).map(dailyCard).join('')+'</div>':'<p>No previous daily puzzles yet.</p>');
+ $('#archive-date')?.addEventListener('change',e=>go('#archive='+e.target.value));
+ connectCards();
+}
+function renderPractice(){
  const card=level=>{
    const puzzles=catalog.filter(p=>p.difficulty===level);
    if(!puzzles.length)return '';
@@ -28,14 +75,14 @@ function renderHome(){
    return '<button class="level-card" data-id="'+target.id+'" data-complete="'+(completed===puzzles.length)+'"><span><strong class="label">'+level+'</strong><span class="detail">'+puzzles[0].size+' × '+puzzles[0].size+' · '+descriptions[level]+' · '+completed+'/'+puzzles.length+'</span></span><span class="next">'+action+' →</span></button>';
  };
  const mini=['','b','','','2','b','','',''].map(v=>'<span class="'+(v==='b'?'mini-sand':v?'mini-clue':'')+'">'+(v==='b'?'':v)+'</span>').join('');
- app.innerHTML='<section class="hero"><div><h1>Bunker Blueprint</h1><p style="margin-top:8px">Read the clues. Place the bunkers. Complete the course blueprint.</p></div><div class="hero-art"><div><strong>Every clue counts.</strong><p>A 2 needs exactly two bunkers touching its four sides.</p></div><div class="mini-grid" aria-hidden="true">'+mini+'</div></div></section><div class="section-title"><h2>Practice puzzles</h2><span>'+catalog.length+' blueprints</span></div><div class="levels">'+LEVELS.map(card).join('')+'</div><button class="secondary tutorial-link" id="home-tutorial">Learn to play</button>';
+ app.innerHTML='<div class="archive-heading"><h1>Practice puzzles</h1><a class="back" href="#home">‹ Today</a></div><section class="hero"><div><h2>Bunker Blueprint</h2><p style="margin-top:8px">Read the clues. Place the bunkers. Complete the course blueprint.</p></div><div class="hero-art"><div><strong>Every clue counts.</strong><p>A 2 needs exactly two bunkers touching its four sides.</p></div><div class="mini-grid" aria-hidden="true">'+mini+'</div></div></section><div class="section-title"><h2>Choose a level</h2><span>'+catalog.length+' blueprints</span></div><div class="levels">'+LEVELS.map(card).join('')+'</div><button class="secondary tutorial-link" id="home-tutorial">Learn to play</button>';
  app.querySelectorAll('[data-id]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.id)));
  $('#home-tutorial').addEventListener('click',()=>navigate(TUTORIAL.id));
 }
 function renderPlay(p){
  const tutorial=p.id===TUTORIAL.id, list=sameLevel(p), s=session(p);
- app.innerHTML='<section id="play"><div class="play-head"><div><h1>'+(tutorial?'Guided example':p.difficulty)+'</h1><p>'+(tutorial?'Learn the basic rules':'Bunker Blueprint')+'</p></div><a class="back" href="#home">‹ Puzzles</a></div>'+
- (!tutorial?'<label class="puzzle-select">Blueprint <select id="puzzle-select" aria-label="Choose blueprint">'+list.map((q,i)=>'<option value="'+q.id+'"'+(q.id===p.id?' selected':'')+'> '+(i+1)+' of '+list.length+(sessions[q.id]?.complete?' · Complete':'')+'</option>').join('')+'</select></label>':'')+
+ app.innerHTML='<section id="play"><div class="play-head"><div><h1>'+(tutorial?'Guided example':p.difficulty)+'</h1><p>'+(tutorial?'Learn the basic rules':'Bunker Blueprint')+'</p></div><a class="back" id="play-back" href="'+(tutorial?'#home':dailyBack(p))+'">‹ Puzzles</a></div>'+(p.date?'<p id="play-day-context" class="daily-day-context" role="status">'+dayContext(p)+'</p>':'')+
+ (!tutorial&&!p.date?'<label class="puzzle-select">Blueprint <select id="puzzle-select" aria-label="Choose blueprint">'+list.map((q,i)=>'<option value="'+q.id+'"'+(q.id===p.id?' selected':'')+'> '+(i+1)+' of '+list.length+(sessions[q.id]?.complete?' · Complete':'')+'</option>').join('')+'</select></label>':'')+
  '<div class="puzzle-meta"><span>Bunkers placed</span><strong id="counter" aria-live="polite">0 / '+p.total+'</strong></div>'+
  '<div class="board-wrap" style="--size:'+p.size+'"><div class="board-labels" aria-hidden="true"><span></span>'+Array.from({length:p.size},(_,i)=>'<span>'+String.fromCharCode(65+i)+'</span>').join('')+'</div><div class="board-body"><div class="row-labels" aria-hidden="true">'+Array.from({length:p.size},(_,i)=>'<span>'+(i+1)+'</span>').join('')+'</div><div class="board" aria-label="'+p.size+' by '+p.size+' puzzle board" role="group"></div></div></div>'+
  '<div class="legend"><span><i class="swatch clue">2</i> Clue</span><span><i class="swatch terrain"></i> Terrain</span><span><i class="swatch bunker"></i> Bunker</span><span><i class="swatch clear">✓</i> Clear</span></div>'+
@@ -46,15 +93,15 @@ function renderPlay(p){
    const c=p.board[i], available=c==='.',cell=document.createElement(available?'button':'div');cell.className='cell '+(available?'available':c==='#'?'terrain':'clue');cell.dataset.index=i;
    if(available){
      cell.type='button';
-     cell.addEventListener('click',()=>{const before=session(p);const next=edit(p,before,i,mode);if(next===before)return;sessions[p.id]=next;notice='';noticeType='';const saved=persist();if(!saved){notice='Progress could not be saved on this device.';noticeType='error';}update(p);});
+     cell.addEventListener('click',()=>{const before=session(p);const next=edit(p,before,i,mode);if(next===before)return;setSession(p,next);notice='';noticeType='';const saved=persist(p);if(!saved){notice='Progress could not be saved on this device.';noticeType='error';}update(p);});
    }else{cell.setAttribute('role','img');cell.setAttribute('aria-label',coordinate(p.size,i)+(c==='#'?' fixed terrain':' clue '+c));if(c!=='#'){cell.textContent=c;}}
    board.append(cell);
  }
- if(!tutorial)$('#puzzle-select').addEventListener('change',e=>navigate(e.target.value));
+ if(!tutorial&&!p.date)$('#puzzle-select').addEventListener('change',e=>navigate(e.target.value));
  app.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=Number(b.dataset.mode);notice='';noticeType='';update(p);}));
- $('#undo').addEventListener('click',()=>{sessions[p.id]=undo(session(p));notice='';noticeType='';persist();update(p);});
- $('#reset').addEventListener('click',()=>{sessions[p.id]=reset(p,session(p));notice='Blueprint reset.';noticeType='';mode=BUNKER;persist();update(p);});
- $('#check').addEventListener('click',()=>{const {result,session:next}=submit(p,session(p));sessions[p.id]=next;if(result.ok){notice='Blueprint complete! All bunkers are in the right places.';noticeType='success';if(!persist())notice+=' Progress could not be saved.';}else if(result.status==='count'){notice=result.placed<p.total?'Place '+(p.total-result.placed)+' more bunker'+(p.total-result.placed===1?'':'s')+'.':'Remove '+(result.placed-p.total)+' bunker'+(result.placed-p.total===1?'':'s')+'.';noticeType='error';}else{notice='Not quite. One or more numbered clues do not match. Keep going!';noticeType='error';}update(p);});
+ $('#undo').addEventListener('click',()=>{setSession(p,undo(session(p)));notice='';noticeType='';persist(p);update(p);});
+ $('#reset').addEventListener('click',()=>{setSession(p,reset(p,session(p)));notice='Blueprint reset.';noticeType='';mode=BUNKER;persist(p);update(p);});
+ $('#check').addEventListener('click',()=>{const {result,session:next}=p.date?submitDaily(p,session(p)):submit(p,session(p));setSession(p,next);if(result.ok){notice='Blueprint complete! All bunkers are in the right places.';noticeType='success';if(p.date&&next.completedOn!==p.date)notice+=' Finished recreationally; no daily streak credit.';if(!persist(p))notice+=' Progress could not be saved.';}else if(result.status==='count'){notice=result.placed<p.total?'Place '+(p.total-result.placed)+' more bunker'+(p.total-result.placed===1?'':'s')+'.':'Remove '+(result.placed-p.total)+' bunker'+(result.placed-p.total===1?'':'s')+'.';noticeType='error';}else{notice='Not quite. One or more numbered clues do not match. Keep going!';noticeType='error';}update(p);});
  update(p);
 }
 function update(p){
@@ -71,16 +118,16 @@ function update(p){
  $('#check').disabled=s.complete;
  $('#play').classList.toggle('puzzle-complete',s.complete);
  let message=notice;
- if(!message&&s.complete){message='Blueprint complete!';noticeType='success';}
+ if(!message&&s.complete){message='Blueprint complete!'+(p.date&&s.completedOn!==p.date?' Finished recreationally.':'');noticeType='success';}
  if(!message&&tutorial){message=s.state[4]===BUNKER?'Exactly one bunker touches the 1. Mark the square beside the zeros Clear if you like, then check.':'The 1 has only one available neighbour. Select Bunker and tap the outlined square.';}
  if(!message)message='Match every clue and the total.';
  $('#feedback').textContent=message;$('#feedback').dataset.type=noticeType;
  const after=$('#after');
  if(s.complete && !after.children.length){
-   const next=tutorial?catalog.find(p=>p.difficulty==='Easy'):sameLevel(p).find(q=>q.id!==p.id&&!sessions[q.id]?.complete);
-   const action=document.createElement('button');action.className='primary';action.textContent=next?(tutorial?'Play Easy':'Next blueprint'):'Back to puzzles';action.addEventListener('click',()=>navigate(next?.id));
-   const replay=document.createElement('button');replay.className='secondary';replay.textContent='Replay blueprint';replay.addEventListener('click',()=>{if(!confirm('Replay this blueprint and replace its completed preview state?'))return;sessions[p.id]=reset(p,session(p));persist();notice='';noticeType='';mode=BUNKER;update(p);});
-   after.append(action,replay);if(document.activeElement?.disabled)action.focus({preventScroll:true});
+   const next=tutorial?catalog.find(p=>p.difficulty==='Easy'):sameLevel(p).find(q=>q.id!==p.id&&!sessionStore(q)[q.id]?.complete);
+   const action=document.createElement('button');action.className='primary';action.textContent=next?(tutorial?'Play Easy':p.date?'Next daily puzzle':'Next blueprint'):'Back to puzzles';action.addEventListener('click',()=>next?navigate(next.id):go(tutorial?'#home':dailyBack(p)));
+   const replay=document.createElement('button');replay.className='secondary';replay.textContent='Replay blueprint';replay.addEventListener('click',()=>{if(!confirm('Replay this blueprint and replace its completed preview state?'))return;setSession(p,reset(p,session(p)));persist(p);notice='';noticeType='';mode=BUNKER;update(p);});
+   after.append(action);if(!p.date)after.append(replay);if(document.activeElement?.disabled)action.focus({preventScroll:true});
  }else if(!s.complete)after.replaceChildren();
 }
 document.querySelector('#help').addEventListener('click',()=>{opener=document.activeElement;rules.showModal();});
@@ -88,4 +135,39 @@ document.querySelector('#close-rules').addEventListener('click',()=>rules.close(
 document.querySelector('#dismiss-rules').addEventListener('click',()=>rules.close());
 document.querySelector('#tutorial-action').addEventListener('click',()=>{rules.close();navigate(TUTORIAL.id);});
 rules.addEventListener('close',()=>opener?.focus({preventScroll:true}));
-window.addEventListener('hashchange',()=>render(true));render();
+// Rollover is a presentation transition only: never replace an active puzzle or its undo stack.
+function refreshDay(){
+ const now=dayKey();if(now===today)return;
+ today=now;
+ if(current){
+  if(current.date){
+   const context=$('#play-day-context');if(context)context.textContent=dayContext(current);
+   const back=$('#play-back');if(back)back.href=dailyBack(current);
+  }
+ }else render();
+}
+async function init(){
+ app.innerHTML='<p role="status">Loading today’s puzzles…</p>';
+ try{
+  const response=await fetch(new URL(INVENTORY_PATH,import.meta.url),{cache:'no-store'});
+  if(!response.ok)throw new Error('Inventory not available');
+  inventory=validateInventory(await response.json(),{exclude:catalog});
+  dailySessions=loadDaily(storage,inventory);
+  for(const [id,p] of inventory.byId)byId.set(id,p);
+ }catch(err){inventoryUnavailable=true;console.warn('Daily inventory unavailable:',err.message);}
+ window.addEventListener('hashchange',()=>render(true));
+ window.addEventListener('pageshow',refreshDay);
+ window.addEventListener('focus',refreshDay);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay();});
+ setInterval(refreshDay,1000);
+ window.addEventListener('storage',e=>{
+  if(!inventory||!e.key?.startsWith(DAILY_SAVE_PREFIX))return;
+  const p=inventory.byId.get(e.key.slice(DAILY_SAVE_PREFIX.length));if(!p)return;
+  const s=readDaily(storage,p);
+  if(current?.id===p.id){
+   if(s.complete){dailySessions[p.id]=s;notice='';update(p);}
+  }else{dailySessions[p.id]=s;if(!current)render();}
+ });
+ render();
+}
+init();

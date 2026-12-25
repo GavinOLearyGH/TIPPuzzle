@@ -39,10 +39,12 @@ jobs:
       - name: Stage player preview only
         if: github.event_name == 'workflow_dispatch' && inputs.publish
         run: |
-          mkdir -p _site/engine
+          mkdir -p _site/engine _site/daily _site/data
           cp index.html app.mjs styles.css .nojekyll _site/
           cp -r assets vendor _site/
           cp engine/blueprint.mjs engine/fixtures.mjs engine/session.mjs _site/engine/
+          cp daily/calendar.mjs daily/inventory.mjs daily/progress.mjs _site/daily/
+          cp data/daily-inventory.v1.json _site/data/
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name == 'workflow_dispatch' && inputs.publish
         with:
