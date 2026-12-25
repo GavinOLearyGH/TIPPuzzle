@@ -1,0 +1,10 @@
+{
+  "repository": "TIPPuzzle",
+  "products": [
+    "tippuzzle"
+  ],
+  "activeImports": {
+    "integration/product-registry.mjs": "tipcore-0.4.0/registry/products.generated.mjs",
+    "integration/clubhouse-menu.mjs": "tipcore-clubhouse-0.2.0"
+  }
+}

@@ -41,9 +41,9 @@ try{
    assert.ok((await toggle.boundingBox()).width>=48);
    if(width===390&&process.env.SHOT_DIR)await page.screenshot({path:process.env.SHOT_DIR+'/home-'+colorScheme+'.png',fullPage:true});
    await toggle.click();const menu=page.getByRole('navigation',{name:'TIP products'});
-   await menu.waitFor();assert.equal(await menu.locator('.tip-product-nav__link').count(),8);
+   await menu.waitFor();assert.equal(await menu.locator('.tip-product-nav__link').count(),9);
    assert.match(await menu.locator('[aria-current=page]').innerText(),/TIPPuzzle.*Current/s);
-   assert.deepEqual(await menu.locator('h3').allTextContents(),['TIP Games · Play the Game','TIP Studio · Build the Bag','TIP Training · Build the Player']);
+   assert.deepEqual(await menu.locator('h3').allTextContents(),['TIPGolf · Play the Course','TIPGames · Play the Game','TIPStudio · Build the Bag','TIPTraining · Build the Player']);
    assert.equal(await menu.getByRole('link',{name:/TIPDaily/}).getAttribute('href'),'https://www.theirishpar.com/DailyChallenge/');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
    const menuContrast=await page.evaluate(()=>{

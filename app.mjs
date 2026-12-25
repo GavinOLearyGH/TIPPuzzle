@@ -3,7 +3,7 @@ import {LEVELS,validate,coordinate,UNKNOWN,CLEAR,BUNKER} from './engine/blueprin
 import {createSession,edit,undo,reset,submit,loadProgress,saveProgress} from './engine/session.mjs';
 import {dayKey,formatDay} from './daily/calendar.mjs';
 import {INVENTORY_PATH,validateInventory} from './daily/inventory.mjs';
-import {mountPuzzleShell} from './integration/product-shell.mjs?v=0.1b.2';
+import {mountPuzzleShell} from './integration/product-shell.mjs?v=0.1b.2-nav040';
 import {syncPuzzleActivity,resolvePuzzleResume,clearPuzzleActivity,ORDER_KEY} from './integration/activity.mjs?v=0.1b.2';
 import {DAILY_SAVE_PREFIX,restoreDaily,loadDaily,readDaily,writeDaily,submitDaily,dayProgress,currentStreak,dailyStatus} from './daily/progress.mjs';
 const app=document.querySelector('#app'),rules=document.querySelector('#rules');
