@@ -31,7 +31,9 @@ async function configureClock(c,engineName){
  // through independent page loads in this isolated fixture using sessionStorage.
  if(engineName==='WebKit')await c.addInitScript(start=>{
   const NativeDate=Date;
-  let offset=Number(sessionStorage.getItem('__testClockOffset')??(start-NativeDate.now()));
+  const savedOffset=sessionStorage.getItem('__testClockOffset');
+  let offset=savedOffset===null?start-NativeDate.now():Number(savedOffset);
+  sessionStorage.setItem('__testClockOffset',String(offset));
   class TestDate extends NativeDate {constructor(...args){super(...(args.length?args:[NativeDate.now()+offset]));}static now(){return NativeDate.now()+offset;}}
   window.Date=TestDate;window.advanceTestClock=value=>{offset=value-NativeDate.now();sessionStorage.setItem('__testClockOffset',String(offset));};
  },now);
@@ -117,7 +119,9 @@ for(const [engineName,engine] of [['Chromium',chromium],['WebKit',webkit]]){
     const first=(await ledgerSummary(page));assert.equal(first.today.touched,true);assert.equal(first.totalParticipationDays,1);assert.equal(first.currentStreak,1);
     await turnBack();assert.equal(await page.locator('#today-completed').textContent(),'1 / 3');assert.equal(await page.locator('#daily-streak').textContent(),'0 days');
     // Genuine persisted completion, not a seeded Daily Touch event, appears in V0.5A.
+    const beforeReturn=await page.evaluate(()=>Date.now());
     await clubFromPuzzle();const easyLink=await target(easy);
+    assert.ok(await page.evaluate(()=>Date.now())>=beforeReturn,'simulated clock cannot move backwards across product navigation');
     await page.getByText("You've touched golf today.",{exact:true}).waitFor();
     assert.equal(await page.locator('#daily-touch-week .is-touched').count(),1);
     assert.equal(await page.locator('#daily-touch-current').textContent(),'1');
