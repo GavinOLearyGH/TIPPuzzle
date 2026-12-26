@@ -23,7 +23,7 @@ try{
    assert.match(await page.locator('#today-date').textContent(),/Saturday/);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
    assert.match(await page.title(),/TIPPuzzle.*The Irish Par/);
-   assert.match(await page.locator('.preview-label').textContent(),/V0.1B.2/);
+   assert.match(await page.locator('.preview-label').textContent(),/V0\.1B\.2\.1$/);
    const palette=await page.evaluate(()=>({
     scheme:getComputedStyle(document.documentElement).colorScheme,
     background:getComputedStyle(document.body).backgroundColor,

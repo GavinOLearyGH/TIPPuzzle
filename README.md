@@ -1,5 +1,5 @@
 # TIPPuzzle — Bunker Blueprint
-**V0.1B.2 · Heritage & TIPCore Alignment** | TIP Games · The Irish Par
+**V0.1B.2.1 · Daily Touch Integration** | TIP Games · The Irish Par
 
 A standalone original logic puzzle. Read the clues, place the bunkers, complete the blueprint. The preview now has dated puzzles and the original practice catalog; formal weekly competition is deferred.
 
@@ -18,6 +18,7 @@ GitHub Actions verifies the engine, theme contrast and browser gameplay on push.
 - V0.1B: date/ET rollover, immutable daily catalog, generation/fallback publication gate, daily persistence and extended-range tests.
 - V0.1B.1: shared brand, product navigation, local Activity Status producer and safe Resume handoff.
 - V0.1B.2: fixed Heritage palette and authoritative TIPCore 0.3.0 / Clubhouse V0.3 integration.
+- V0.1B.2.1: Daily Touch producer, TIPCore 0.5.0 and TIPClubhouse V0.5A read-only integration.
 - V0.1B.3 (proposed next): Puzzle Factory and cPanel-ready inventory packaging.
 - V0.1C: weekly phases and configurable cut/championship rules.
 - V0.1D: player UX, accessibility, developer date/qualification simulation, verification.
@@ -39,3 +40,10 @@ Shared locally pinned TIPCore header/menu, complete preview browser identity, an
 
 ## V0.1B.2 — Heritage & TIPCore Alignment
 Official TIPCore 0.3.0 (Registry 1.3.0 / Activity Status 1.2.0 / Design System 1.1.0), pinned to `ae7dce5bba0b1aac12b9ab16eb4e5755b048e647`. Fixed parchment, paper and green Heritage UI even when the device is set to dark. No local theme override; the blueprint board retains its original Heritage schematic colours. Official Registry product record replaces the temporary overlay. Activity wire schema 1 and local save keys are unchanged; previous valid summaries remain readable. Actual TIPClubhouse V0.3 pinned checkout exercises normal launch, return via TIPPuzzle's menu and the separate Resume pill in Chromium and WebKit, with both device appearance preferences. Both products remain independent. See [Heritage alignment decisions and verification](docs/heritage-alignment.md).
+
+
+## V0.1B.2.1 — Daily Touch Integration
+
+TIPPuzzle reports the first checked, on-time and successfully saved solve of any one canonical daily puzzle using Daily Touch Contract 1.0.0. The original TIPPuzzle streak still requires all three daily puzzles. Practice, tutorial, previous-day recreational solves, completed-board review, ordinary launch, Resume and failed writes never qualify. The event uses the immutable puzzle ID to deduplicate and includes only the seven contract fields, never the board or save. IndexedDB recording is optional and cannot change gameplay or existing local progress.
+
+TIPCore 0.5.0 pinned to `48ca31adf43dab821e95dca7d4bcdb4b513037df`; Registry 2.0.0 navigation and Activity Status 1.2.0 remain on their unchanged release slices. The Pages verification checks the exact upstream bundle and the real pinned TIPClubhouse V0.5A consumer in both Chromium and WebKit. Daily Touch is local to the same browser/storage partition; physical installed Home Screen continuity is not certified. No account, new backend, My TIP or cross-device sync. No existing progress is backfilled. See [Daily Touch integration decisions](docs/daily-touch-integration.md).

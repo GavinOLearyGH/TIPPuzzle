@@ -4,3 +4,4 @@ screenshots/
 server.log
 engine/fixtures.proposed.mjs
 .clubhouse-test/
+.tipcore-test/

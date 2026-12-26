@@ -19,14 +19,25 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: GavinOLearyGH/TIPClubhouse
-          ref: f57a8aeed56f58431925e69cf9a0c98158be193b
+          ref: 0c73136d8710f3676cb8e85f28310a6ebdb67264
           path: .clubhouse-test
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: GavinOLearyGH/TIPCore
+          ref: 48ca31adf43dab821e95dca7d4bcdb4b513037df
+          path: .tipcore-test
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify pinned TIPCore release bundle
+        run: |
+          test "$(git -C .tipcore-test rev-parse HEAD)" = 48ca31adf43dab821e95dca7d4bcdb4b513037df
+          npm --prefix .tipcore-test run generate
+          node tests/verify-daily-touch-upstream.mjs .tipcore-test
       - run: npm test
-      - run: npm install --no-save playwright
+      - run: npm install --no-save playwright@1.55.0
       - run: npx playwright install --with-deps chromium webkit
       - name: Browser gameplay and contrast
         run: |
@@ -36,9 +47,9 @@ jobs:
           trap 'kill $SERVER_PID || true' EXIT
           sleep 2
           SHOT_DIR=screenshots node tests/browser.mjs
-      - name: Real pinned Clubhouse and Heritage integration (Chromium and WebKit)
+      - name: Real pinned Clubhouse V0.5A, Daily Touch and Resume (Chromium and WebKit)
         run: |
-          test "$(git -C .clubhouse-test rev-parse HEAD)" = f57a8aeed56f58431925e69cf9a0c98158be193b
+          test "$(git -C .clubhouse-test rev-parse HEAD)" = 0c73136d8710f3676cb8e85f28310a6ebdb67264
           node tests/ecosystem-browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
