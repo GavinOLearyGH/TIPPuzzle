@@ -37,7 +37,7 @@ jobs:
           npm --prefix .tipcore-test run generate
           node tests/verify-daily-touch-upstream.mjs .tipcore-test
       - run: npm test
-      - run: npm install --no-save playwright@1.55.0
+      - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium webkit
       - name: Browser gameplay and contrast
         run: |
